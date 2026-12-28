@@ -1,0 +1,15 @@
+{
+  "name": "Guía Flora Silvestre Valle de Elqui - Ediciones Chakana",
+  "short_name": "Flora Elqui",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#18100c",
+  "theme_color": "#e05a47",
+  "icons": [
+    {
+      "src": "./logo-chakana.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

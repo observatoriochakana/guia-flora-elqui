@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Flora Silvestre Valle de Elqui | Ediciones Chakana</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <script src="https://unpkg.com"></script>
+  <script src="https://sheetjs.com"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('catalogo')">
+      <span class="brand-badge">EDICIONES CHAKANA</span>
+      <h1>Flora Valle de Elqui</h1>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-tab="catalogo" onclick="switchTab('catalogo')">Catálogo</button>
+      <button class="nav-btn" data-tab="avistamientos" onclick="switchTab('avistamientos')">Avistamientos</button>
+      <button class="nav-btn" data-tab="manual" onclick="switchTab('manual')">📘 Manual</button>
+      <button class="nav-btn" data-tab="guia" onclick="switchTab('guia')">La Guía</button>
+      <button class="nav-btn" data-tab="biblio" onclick="switchTab('biblio')">📚 Bibliografía</button>
+    </nav>
+    <div class="top-actions">
+      <span id="offlineBadge" class="status-pill online">● En línea</span>
+      <button id="btnUnlockApp" class="btn-outline-accent" onclick="openModal('modalLiberar')">🔒 Liberar App</button>
+      <button class="btn-panel" onclick="toggleSunMode()">☀ Sol</button>
+      <button id="btnTourist" class="btn-panel" onclick="toggleTouristMode()">🛡 Turista</button>
+      <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar</button>
+    </div>
+  </header>
+  <main class="container">
+
+      <!-- VISTA 1: CATÁLOGO -->
+  <section id="view-catalogo" class="view active">
+    <div class="hero-header">
+      <div>
+        <h2 class="page-title">Flora Silvestre Valle de Elqui</h2>
+        <p class="subtitle">Catálogo botánico de Vicuña, Paihuano y Cordillera de Coquimbo</p>
+      </div>
+      <div id="notebookStats" class="stats-box"></div>
+    </div>
+
+    <div class="tools-rack">
+      <div class="rack-header">
+        <span class="filter-label">🧰 Herramientas de Campo</span>
+        <button id="btnToggleTools" class="btn-tools-glow" onclick="toggleToolsRack()">Ocultar herramientas ▲</button>
+      </div>
+      <div id="toolsBody" class="tools-grid" style="margin-top:12px;">
+        <button class="tool-card tc-orange" onclick="openUnifiedIdentifier('cam')"><span class="tc-icon">📷</span><b>Identificar y Regla</b><span class="hint">Cámara en vivo, rasgos % y regla mm</span></button>
+        <button class="tool-card tc-yellow" onclick="openQuizModal()"><span class="tc-icon">🎯</span><b>Entrenador Quiz</b><span class="hint">Pon a prueba tu ojo botánico</span></button>
+        <button class="tool-card tc-blue" onclick="openNearbyRadar()"><span class="tc-icon">📡</span><b>Radar Cerca de mí</b><span class="hint">Distancia GPS y brújula de ladera</span></button>
+        <button id="btnOfflineSync" class="tool-card tc-green" onclick="downloadAllOffline()"><span class="tc-icon">📥</span><b>Descargar Offline</b><span class="hint">Guarda todas las fotos sin señal</span></button>
+        <button class="tool-card tc-pink" onclick="startGuidedTour()"><span class="tc-icon">▶</span><b>Ruta Guiada</b><span class="hint">Recorrido continuo por el catálogo</span></button>
+           <!-- Botón Comparar (cierra la fila de herramientas) -->
+    <button id="btnCompare" class="tool-card tc-purple">
+      <span class="tc-icon">⚖</span>
+      <strong>Comparar (<span id="compareCount">0</span>)</strong>
+      <small style="color:var(--muted);">Contrasta 2 o 3 plantas lado a lado</small>
+    </button>
+
+        <!-- Botón Bibliografía -->
+    <button id="btnBiblio" class="tool-card tc-blue">
+      <span class="tc-icon">📚</span>
+      <strong>Bibliografía</strong>
+      <small style="color:var(--muted);">Fuentes botánicas y referencias</small>
+    </button>
+
+  </div>
+</div>
+
+<!-- RACK 2: FILTROS DEL CATÁLOGO -->
+<div class="filters-rack">
+  <div class="rack-header">
+    <span class="rack-tag" style="margin:0; color:#fb923c;">🔍 Filtros del Catálogo</span>
+    <button id="toggleFilters" class="btn-filters-glow">Ocultar filtros ▲</button>
+  </div>
+
+  <div id="filtersBody" class="compact-grid">
+    <div class="field-box">
+      <label class="rack-tag" for="searchInput">Nombre o Científico</label>
+      <input type="text" id="searchInput" placeholder="Ej. Copao, Eulychnia...">
+    </div>
+
+    <div class="field-box">
+      <label class="rack-tag" for="catFilter">Hábito / Tipo</label>
+      <select id="catFilter">
+        <option value="todos">Todas las especies</option>
+        <option value="arbol">Árboles</option>
+        <option value="arbusto">Arbustos</option>
+        <option value="cactacea">Cactáceas</option>
+        <option value="hierba">Hierbas y Geófitas</option>
+      </select>
+    </div>
+
+    <div class="field-box">
+      <label class="rack-tag" for="originFilter">Origen</label>
+      <select id="originFilter">
+        <option value="todos">Nativas y Endémicas</option>
+        <option value="Endémica">Solo Endémicas</option>
+        <option value="Nativa">Solo Nativas</option>
+      </select>
+    </div>
+
+    <div class="field-box" style="justify-content: flex-end;">
+      <button id="resetFilters" class="btn-panel" style="width:100%;">↺ Limpiar filtros</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRILLA DE ESPECIES -->
+<p id="catalogCount" class="count-text">Cargando especies del Valle de Elqui...</p>
+<div id="speciesGrid" class="species-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Flora Silvestre Valle de Elqui • Ediciones Chakana</span>
+    <span>Región de Coquimbo, Chile</span>
+  </footer>
+  <!-- MODAL FICHA DETALLADA -->
+  <div id="modalDetalle" class="modal">
+    <div class="modal-box">
+      <button id="closeModalDetalle" class="close-btn">✕</button>
+      <div class="detail-split">
+        <div class="detail-img-box">
+          <img id="detailImg" class="detail-img" src="" alt="">
+        </div>
+        <div class="detail-info">
+          <div>
+            <span id="detailBadge" class="card-badge" style="position:static; display:inline-block; margin-bottom:8px;"></span>
+            <h2 id="detailTitle" class="modal-title"></h2>
+            <p id="detailSci" class="card-sci" style="margin-bottom:12px;"></p>
+            <p id="detailDesc" style="font-size:14px; line-height:1.6; margin-bottom:14px;"></p>
+            <div class="eco-box">
+              <strong>Distribución altitudinal:</strong> <span id="detailAlt"></span><br>
+              <strong>Usos y ecología:</strong> <span id="detailUses"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- MODAL BIBLIOGRAFÍA -->
+  <div id="modalBiblio" class="modal">
+    <div class="modal-box" style="max-width: 680px; padding: 24px; max-height: 85vh; overflow-y: auto;">
+      <button id="closeModalBiblio" class="close-btn">✕</button>
+      <h2 class="modal-title" style="margin-bottom: 6px;">📚 Bibliografía y Fuentes Botánicas</h2>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 18px;">
+        Referencias taxonómicas, florísticas y ecológicas utilizadas para la identificación y clasificación de la flora del Valle de Elqui y la Región de Coquimbo.
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; line-height: 1.55;">
+        <div class="eco-box">
+          <strong>Catálogo Taxonómico Oficial de Chile</strong><br>
+          Rodríguez, R., Marticorena, C., Alarcón, D., Baeza, C., Cavieres, L., Finot, V. L., Fuentes, N., Kiessling, A., Mihoc, M., Pauchard, A., Ruiz, E., Sánchez, P., &amp; Marticorena, A. (2018). <em>Catálogo de las plantas vasculares de Chile</em>. Gayana Botánica, 75(1), 1–430.
+        </div>
+
+        <div class="eco-box">
+          <strong>Flora Regional de Coquimbo</strong><br>
+          Marticorena, C., Squeo, F. A., Arancio, G., &amp; Muñoz, M. (2001). <em>Catálogo de la Flora Vascular de la IV Región de Coquimbo</em>. En F. A. Squeo, G. Arancio &amp; J. R. Gutiérrez (Eds.), <em>Libro Rojo de la Flora Nativa y de los Sitios Prioritarios para su Conservación: Región de Coquimbo</em> (pp. 105–142). Ediciones Universidad de La Serena.
+        </div>
+
+        <div class="eco-box">
+          <strong>Flora Altoandina del Valle de Elqui</strong><br>
+          Squeo, F. A., Osorio, R., &amp; Arancio, G. (1994). <em>Flora de los Andes de Coquimbo: Cordillera de Doña Ana</em>. Ediciones Universidad de La Serena.
+        </div>
+
+        <div class="eco-box">
+          <strong>Guía de Campo y Divulgación</strong><br>
+          Riedemann, P., &amp; Aldunate, G. (2003). <em>Flora Nativa de Valor Ornamental: Identificación y Propagación. Chile, Zona Norte</em>. Editorial Andrés Bello.
+        </div>
+
+        <div class="eco-box">
+          <strong>Cactáceas de Chile</strong><br>
+          Hoffmann, A. E., &amp; Walter, H. E. (2004). <em>Cactáceas en la flora silvestre de Chile</em> (2.ª ed.). Ediciones Fundación Claudio Gay.
+        </div>
+
+        <div class="eco-box">
+          <strong>Bases de Datos Digitales y Herbarios</strong><br>
+          • <em>Flora del Cono Sur</em> — Instituto de Botánica Darwinion.<br>
+          • <em>Plants of the World Online (POWO)</em> — Royal Botanic Gardens, Kew (actualización de nomenclatura vigente).<br>
+          • <em>Inventario Nacional de Especies de Chile</em> — Ministerio del Medio Ambiente (MMA).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
+
+</body>
+</html>
