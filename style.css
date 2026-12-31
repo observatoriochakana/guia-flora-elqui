@@ -428,3 +428,27 @@ body.sun-mode .topbar {
   box-shadow: 0 0 14px rgba(224, 90, 71, 0.35); transition: transform 0.2s, box-shadow 0.2s;
 }
 .btn-filters-glow:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(251, 146, 60, 0.6); }
+
+/* CORRECCIÓN DE CONTRASTE EN MODO SOL */
+body.sun-mode .tools-rack {
+  background: linear-gradient(145deg, #fff8eb 0%, #f5e6cc 100%) !important;
+  border-color: #d97706 !important;
+}
+body.sun-mode .filters-rack {
+  background: linear-gradient(145deg, #fdf2f0 0%, #f5dfd9 100%) !important;
+  border-color: #c83e2b !important;
+}
+body.sun-mode .tool-card {
+  background: #ffffff !important;
+  border-color: #d6c5b8 !important;
+  color: #1a110d !important;
+}
+body.sun-mode .field-box {
+  background: #ffffff !important;
+  border-color: #d6c5b8 !important;
+}
+body.sun-mode .field-box select,
+body.sun-mode .field-box input {
+  background: #faf6f2 !important;
+  color: #1a110d !important;
+}
