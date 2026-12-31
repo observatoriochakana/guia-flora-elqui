@@ -123,8 +123,11 @@
   </main>
 
   <footer class="footer">
-    <span>Flora Silvestre Valle de Elqui • Ediciones Chakana</span>
-    <span>Región de Coquimbo, Chile</span>
+    <span>© 2026 Ediciones Chakana, Valle de Elqui, Chile</span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="btnFeedbackFooter" class="btn-panel">💬 Reportar un problema o dar sugerencia</button>
+      <button id="btnAdminPanel" class="btn-panel">🔒 Mi panel</button>
+    </div>
   </footer>
 
     <!-- MODAL MANUAL DE CAMPO -->
@@ -287,6 +290,38 @@
           <strong>Tecnología PWA Offline</strong><br>
           Diseñada como aplicación web progresiva (PWA) para operar sin conexión a internet en quebradas y zonas cordilleranas remotas.
         </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- MODAL SUGERENCIA / REPORTE -->
+  <div id="modalFeedback" class="modal">
+    <div class="modal-box small">
+      <button class="close-btn">✕</button>
+      <h2 class="modal-title">💬 Reportar o Sugerir</h2>
+      <p class="hint">¿Encontraste un error taxonómico, una foto desfasada o tienes una sugerencia para Ediciones Chakana?</p>
+      <input type="text" id="fbSubject" placeholder="Especie o tema (ej. Error en nombre común)">
+      <textarea id="fbMessage" rows="3" placeholder="Escribe tu comentario o sugerencia aquí..."></textarea>
+      <button id="btnSendFeedback" class="btn-primary full">Enviar Sugerencia</button>
+    </div>
+  </div>
+
+  <!-- MODAL MI PANEL (ADMINISTRACIÓN) -->
+  <div id="modalAdmin" class="modal">
+    <div class="modal-box" style="max-width: 680px; padding: 24px; max-height: 85vh; overflow-y: auto;">
+      <button class="close-btn">✕</button>
+      <h2 class="modal-title" style="margin-bottom: 6px;">🔒 Mi Panel — Ediciones Chakana</h2>
+      <div id="adminLoginBox" class="eco-box">
+        <p style="margin-bottom:8px;">Ingresa tu clave de autor para ver estadísticas y sugerencias recibidas:</p>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="adminPassInput" placeholder="Clave de autor">
+          <button id="btnAdminLogin" class="btn-primary">Entrar</button>
+        </div>
+      </div>
+      <div id="adminContentBox" style="display:none; flex-direction:column; gap:12px;">
+        <div class="eco-box" id="adminStatsSummary"></div>
+        <h3 style="font-size:15px; color:var(--accent);">📩 Sugerencias y Reportes Guardados</h3>
+        <div id="adminFeedbackList" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </div>
   </div>

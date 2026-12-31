@@ -17,18 +17,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     especies = await res.json();
     // Asegurar detección de líquenes por archivo o nombre
     especies.forEach(p => {
-      const texto = `${p.nombre} ${p.cientifico} ${p.imagen} ${p.etiquetaCategoria}`.toLowerCase();
       p.nombre = p.nombre.replace(/\.jpg$/i, '');
       p.cientifico = p.cientifico.replace(/\.jpg$/i, '');
+      const texto = `${p.nombre} ${p.cientifico} ${p.imagen} ${p.etiquetaCategoria}`.toLowerCase();
       if (texto.includes('liquen') || texto.includes('caloplaca') || texto.includes('rhizocarpon') || texto.includes('img_2635') || texto.includes('img_2718')) {
         p.categoria = 'liquen';
         p.etiquetaCategoria = 'Liquen';
-
-      if (p.cientifico.toLowerCase() === 'caloplaca sp') p.nombre = 'Liquen anaranjado de roca';
-      if (p.cientifico.toLowerCase() === 'rhizocarpon geographicum') p.nombre = 'Liquen geográfico';
-
+        if (p.cientifico.toLowerCase() === 'caloplaca sp') p.nombre = 'Liquen anaranjado de roca';
+        if (p.cientifico.toLowerCase() === 'rhizocarpon geographicum') p.nombre = 'Liquen geográfico';
       }
     });
+
     renderizar(especies);
   } catch (err) {
     countText.textContent = 'Error al cargar flora.json. Verifica tu conexión.';
@@ -564,6 +563,51 @@ const CLAVE_VALIDA = 'TIERRA12345';
     vistas = [];
     localStorage.removeItem('elqui_vistas');
     actualizarBarraProgreso();
+  });
+
+    // 14. Footer: Reportar sugerencia y Mi Panel de Autor
+  const modalFeedback = document.getElementById('modalFeedback');
+  const modalAdmin = document.getElementById('modalAdmin');
+
+  document.getElementById('btnFeedbackFooter')?.addEventListener('click', () => modalFeedback.classList.add('open'));
+  document.getElementById('btnAdminPanel')?.addEventListener('click', () => modalAdmin.classList.add('open'));
+
+  document.getElementById('btnSendFeedback')?.addEventListener('click', () => {
+    const subj = document.getElementById('fbSubject').value.trim();
+    const msg = document.getElementById('fbMessage').value.trim();
+    if (!msg) return alert('Por favor escribe tu comentario o sugerencia.');
+    const lista = JSON.parse(localStorage.getItem('elqui_feedback') || '[]');
+    lista.unshift({ asunto: subj || 'General', mensaje: msg, fecha: new Date().toLocaleDateString('es-CL') });
+    localStorage.setItem('elqui_feedback', JSON.stringify(lista));
+    document.getElementById('fbSubject').value = '';
+    document.getElementById('fbMessage').value = '';
+    modalFeedback.classList.remove('open');
+    alert('✅ ¡Gracias! Tu sugerencia fue registrada.');
+  });
+
+  document.getElementById('btnAdminLogin')?.addEventListener('click', () => {
+    const pass = document.getElementById('adminPassInput').value.trim().toUpperCase();
+    if (pass === CLAVE_VALIDA || pass === 'CHAKANA') {
+      document.getElementById('adminLoginBox').style.display = 'none';
+      const box = document.getElementById('adminContentBox');
+      box.style.display = 'flex';
+      const vistasCount = JSON.parse(localStorage.getItem('elqui_vistas') || '[]').length;
+      const sightCount = JSON.parse(localStorage.getItem('elqui_sightings') || '[]').length;
+      const fbs = JSON.parse(localStorage.getItem('elqui_feedback') || '[]');
+      document.getElementById('adminStatsSummary').innerHTML = `
+        <strong>Resumen en este dispositivo:</strong><br>
+        • Especies totales en catálogo: <strong>${especies.length}</strong><br>
+        • Especies exploradas: <strong>${vistasCount}</strong><br>
+        • Avistamientos registrados: <strong>${sightCount}</strong><br>
+        • Sugerencias recibidas: <strong>${fbs.length}</strong>
+      `;
+      const fbList = document.getElementById('adminFeedbackList');
+      fbList.innerHTML = fbs.length
+        ? fbs.map(f => `<div class="panel-card"><strong>${f.asunto}</strong> <small style="color:var(--muted);">(${f.fecha})</small><p style="font-size:13px;">${f.mensaje}</p></div>`).join('')
+        : '<p class="hint">No hay reportes ni sugerencias pendientes.</p>';
+    } else {
+      alert('❌ Clave de autor incorrecta.');
+    }
   });
 
 });
