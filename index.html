@@ -28,6 +28,7 @@
       <button id="btnUnlockApp" class="btn-outline-accent" onclick="openModal('modalLiberar')">🔒 Liberar App</button>
       <button class="btn-panel" onclick="toggleSunMode()">☀ Sol</button>
       <button id="btnTourist" class="btn-panel" onclick="toggleTouristMode()">🛡 Turista</button>
+      <button id="btnForceUpdate" class="btn-panel" title="Actualizar aplicación y limpiar caché" style="background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; color: #38bdf8;">🔄</button>
       <button class="btn-primary" onclick="openSightingFor('')">📍 Reportar</button>
     </div>
   </header>
@@ -188,6 +189,15 @@
           • <em>Inventario Nacional de Especies de Chile</em> — Ministerio del Medio Ambiente (MMA).
         </div>
       </div>
+    </div>
+  </div>
+
+    <!-- MODAL HERRAMIENTAS INTERACTIVAS (QUIZ / COMPARAR / REGLA / RADAR) -->
+  <div id="modalTool" class="modal">
+    <div class="modal-box" style="max-width: 680px; padding: 24px;">
+      <button id="closeModalTool" class="close-btn">✕</button>
+      <h2 id="toolModalTitle" class="modal-title" style="margin-bottom: 10px;">Herramienta de Campo</h2>
+      <div id="toolModalBody" style="font-size: 14px; line-height: 1.6;"></div>
     </div>
   </div>
 

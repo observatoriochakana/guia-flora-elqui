@@ -9,28 +9,39 @@ document.addEventListener('DOMContentLoaded', async () => {
   const filtersBody = document.getElementById('filtersBody');
 
   let especies = [];
+  let comparadas = [];
 
   // 1. Cargar datos desde flora.json
   try {
-    const res = await fetch('./flora.json');
+    const res = await fetch('./flora.json?v=' + Date.now());
     especies = await res.json();
+    // Asegurar detección de líquenes por archivo o nombre
+    especies.forEach(p => {
+      const texto = `${p.nombre} ${p.cientifico} ${p.imagen} ${p.etiquetaCategoria}`.toLowerCase();
+      if (texto.includes('liquen') || texto.includes('caloplaca') || texto.includes('rhizocarpon') || texto.includes('img_2635') || texto.includes('img_2718')) {
+        p.categoria = 'liquen';
+        p.etiquetaCategoria = 'Liquen';
+      }
+    });
     renderizar(especies);
   } catch (err) {
-    countText.textContent = 'Error al cargar flora.json. Abre el proyecto con Live Server.';
+    countText.textContent = 'Error al cargar flora.json. Verifica tu conexión.';
   }
 
-  // 2. Dibujar tarjetas con el estilo de tu style.css
+  // 2. Dibujar tarjetas
   function renderizar(lista) {
     grid.innerHTML = '';
     countText.textContent = `Mostrando ${lista.length} especies registradas`;
 
-    lista.forEach(planta => {
+    lista.forEach((planta, idx) => {
+      const isComp = comparadas.some(c => c.id === planta.id);
       const card = document.createElement('article');
       card.className = 'card';
       card.innerHTML = `
         <div class="card-img-wrap">
           <img class="card-img" src="${planta.imagen}" alt="${planta.nombre}" onerror="this.style.display='none'">
           <span class="card-badge">${planta.origen}</span>
+          <button class="compare-check ${isComp ? 'selected' : ''}">${isComp ? '✓ Comparando' : '+ Comparar'}</button>
         </div>
         <div class="card-body">
           <h3 class="card-title">${planta.nombre}</h3>
@@ -41,42 +52,34 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
       `;
-      card.addEventListener('click', () => abrirDetalle(planta));
+      card.querySelector('.compare-check').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleComparar(planta);
+      });
+      card.querySelector('.card-body').addEventListener('click', () => abrirDetalle(planta, idx, lista));
+      card.querySelector('.card-img').addEventListener('click', () => abrirDetalle(planta, idx, lista));
       grid.appendChild(card);
     });
   }
-  // 3. Filtrar por texto, hábito/categoría y origen
+
+  // 3. Filtros
   function filtrar() {
     const texto = searchInput.value.toLowerCase().trim();
     const cat = catFilter.value;
     const origen = originFilter.value;
 
     const filtradas = especies.filter(p => {
-      const okTexto =
-        p.nombre.toLowerCase().includes(texto) ||
-        p.cientifico.toLowerCase().includes(texto) ||
-        (p.etiquetaCategoria && p.etiquetaCategoria.toLowerCase().includes(texto));
-
-      let okCat = false;
-      if (cat === 'todos') {
-        okCat = true;
-      } else if (cat === 'liquen') {
-        okCat = p.etiquetaCategoria && p.etiquetaCategoria.toLowerCase().includes('liquen');
-      } else {
-        okCat = p.categoria === cat && (!p.etiquetaCategoria || !p.etiquetaCategoria.toLowerCase().includes('liquen'));
-      }
-
+      const okTexto = p.nombre.toLowerCase().includes(texto) || p.cientifico.toLowerCase().includes(texto) || p.etiquetaCategoria.toLowerCase().includes(texto);
+      const okCat = cat === 'todos' || p.categoria === cat;
       const okOrigen = origen === 'todos' || p.origen === origen;
       return okTexto && okCat && okOrigen;
     });
-
     renderizar(filtradas);
   }
 
   searchInput.addEventListener('input', filtrar);
   catFilter.addEventListener('change', filtrar);
   originFilter.addEventListener('change', filtrar);
-
   resetBtn.addEventListener('click', () => {
     searchInput.value = '';
     catFilter.value = 'todos';
@@ -84,20 +87,43 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderizar(especies);
   });
 
-  // 4. Botón para ocultar/mostrar la barra de filtros
   toggleFiltersBtn.addEventListener('click', () => {
     const oculto = filtersBody.classList.toggle('collapsed');
     toggleFiltersBtn.textContent = oculto ? 'Mostrar filtros ▼' : 'Ocultar filtros ▲';
   });
 
-  // 5. Ventana emergente (Modal) con la ficha detallada
-  const modal = document.getElementById('modalDetalle');
-  const closeModal = document.getElementById('closeModalDetalle');
+    // 4. Botón Actualizar (limpia caché del Service Worker y recarga)
+  const btnForceUpdate = document.getElementById('btnForceUpdate');
+  if (btnForceUpdate) {
+    btnForceUpdate.addEventListener('click', async () => {
+      btnForceUpdate.textContent = '⏳';
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+      window.location.reload(true);
+    });
+  }
 
-    function abrirDetalle(planta) {
+  // 5. Ocultar/Mostrar Herramientas de Campo y Modo Sol
+  const toggleToolsBtn = document.getElementById('toggleTools');
+  const toolsBody = document.getElementById('toolsBody');
+  if (toggleToolsBtn && toolsBody) {
+    toggleToolsBtn.addEventListener('click', () => {
+      const oculto = toolsBody.classList.toggle('collapsed');
+      toggleToolsBtn.textContent = oculto ? 'Mostrar herramientas ▼' : 'Ocultar herramientas ▲';
+    });
+  }
+
+  // 6. Modales de Ficha y Bibliografía
+  const modal = document.getElementById('modalDetalle');
+  function abrirDetalle(planta) {
     document.getElementById('detailImg').src = planta.imagen;
     document.getElementById('detailBadge').textContent = `${planta.origen} • ${planta.etiquetaCategoria}`;
-
     document.getElementById('detailTitle').textContent = planta.nombre;
     document.getElementById('detailSci').textContent = planta.cientifico;
     document.getElementById('detailDesc').textContent = planta.descripcion;
@@ -105,22 +131,124 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('detailUses').textContent = planta.usos;
     modal.classList.add('open');
   }
+  document.getElementById('closeModalDetalle').addEventListener('click', () => modal.classList.remove('open'));
 
-  closeModal.addEventListener('click', () => modal.classList.remove('open'));
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.classList.remove('open');
-  });
-    // 6. Ventana emergente (Modal) de Bibliografía
-  const btnBiblio = document.getElementById('btnBiblio');
   const modalBiblio = document.getElementById('modalBiblio');
-  const closeModalBiblio = document.getElementById('closeModalBiblio');
-
-  if (btnBiblio && modalBiblio && closeModalBiblio) {
+  const btnBiblio = document.getElementById('btnBiblio');
+  if (btnBiblio && modalBiblio) {
     btnBiblio.addEventListener('click', () => modalBiblio.classList.add('open'));
-    closeModalBiblio.addEventListener('click', () => modalBiblio.classList.remove('open'));
-    modalBiblio.addEventListener('click', (e) => {
-      if (e.target === modalBiblio) modalBiblio.classList.remove('open');
+    document.getElementById('closeModalBiblio').addEventListener('click', () => modalBiblio.classList.remove('open'));
+  }
+
+  // 7. Activar Herramientas de Campo
+  const modalTool = document.getElementById('modalTool');
+  const toolTitle = document.getElementById('toolModalTitle');
+  const toolBody = document.getElementById('toolModalBody');
+  document.getElementById('closeModalTool').addEventListener('click', () => modalTool.classList.remove('open'));
+
+  function abrirHerramienta(titulo, html) {
+    toolTitle.textContent = titulo;
+    toolBody.innerHTML = html;
+    modalTool.classList.add('open');
+  }
+
+  // Comparar
+  function toggleComparar(planta) {
+    const idx = comparadas.findIndex(c => c.id === planta.id);
+    if (idx >= 0) comparadas.splice(idx, 1);
+    else if (comparadas.length < 3) comparadas.push(planta);
+    else alert('Máximo 3 plantas para comparar.');
+    document.getElementById('compareCount').textContent = comparadas.length;
+    filtrar();
+  }
+
+  const btnCompare = document.getElementById('btnCompare');
+  if (btnCompare) {
+    btnCompare.addEventListener('click', () => {
+      if (comparadas.length < 2) {
+        abrirHerramienta('⚖ Comparador Botánico', '<p>Haz clic en el botón <strong>"+ Comparar"</strong> en la esquina superior derecha de 2 o 3 tarjetas del catálogo para contrastarlas aquí.</p>');
+        return;
+      }
+      const cols = comparadas.map(p => `
+        <div class="compare-col">
+          <img src="${p.imagen}" style="width:100%; height:140px; object-fit:cover; border-radius:8px; margin-bottom:8px;">
+          <strong>${p.nombre}</strong><br><em style="color:#f4a261; font-size:12px;">${p.cientifico}</em>
+          <p style="font-size:12px; margin-top:6px;"><strong>Origen:</strong> ${p.origen}<br><strong>Hábito:</strong> ${p.etiquetaCategoria}<br><strong>Altitud:</strong> ${p.altitud}</p>
+        </div>`).join('');
+      abrirHerramienta('⚖ Comparación Lado a Lado', `<div class="compare-grid">${cols}</div>`);
     });
   }
 
+  // Ruta Guiada
+  const btnGuided = document.getElementById('btnGuided') || document.querySelector('.tc-green');
+  if (btnGuided) {
+    btnGuided.addEventListener('click', () => {
+      if (especies.length > 0) abrirDetalle(especies[Math.floor(Math.random() * especies.length)]);
+    });
+  }
+
+  // Entrenador Quiz
+  const btnQuiz = document.getElementById('btnQuiz') || document.querySelector('.tc-yellow');
+  if (btnQuiz) {
+    btnQuiz.addEventListener('click', () => {
+      if (especies.length < 4) return;
+      const correcta = especies[Math.floor(Math.random() * especies.length)];
+      const opciones = [correcta, ...especies.filter(e => e.id !== correcta.id).sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+      const botones = opciones.map(op => `<button class="btn-panel quiz-opt" data-ok="${op.id === correcta.id}" style="text-align:left; width:100%; margin-top:6px;">🌿 ${op.nombre} (<em>${op.cientifico}</em>)</button>`).join('');
+      abrirHerramienta('🎯 Entrenador Quiz Botánico', `
+        <img src="${correcta.imagen}" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; margin-bottom:10px;">
+        <p><strong>¿A qué especie del Valle de Elqui corresponde esta fotografía?</strong></p>
+        ${botones}
+        <p id="quizFeedback" style="margin-top:10px; font-weight:700;"></p>
+      `);
+      toolBody.querySelectorAll('.quiz-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          const fb = document.getElementById('quizFeedback');
+          fb.textContent = b.dataset.ok === 'true' ? '✅ ¡Correcto! Buen ojo botánico.' : `❌ Incorrecto. Es ${correcta.nombre} (${correcta.cientifico}).`;
+          fb.style.color = b.dataset.ok === 'true' ? '#4ade80' : '#f87171';
+        });
+      });
+    });
+  }
+
+  // Identificar y Regla mm
+  const btnCam = document.getElementById('btnCamera') || document.querySelector('.tc-orange');
+  if (btnCam) {
+    btnCam.addEventListener('click', () => {
+      let ticks = '';
+      for (let i = 0; i <= 100; i++) ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? i / 10 + 'cm' : ''}</div>`;
+      abrirHerramienta('📏 Regla Milimétrica de Campo', `
+        <p>Coloca una hoja, espina o flor sobre la pantalla para medir su tamaño aproximado:</p>
+        <div class="ruler-box">${ticks}</div>
+        <p class="hint">Usa el buscador del catálogo para filtrar por familia, hábito o nombre.</p>
+      `);
+    });
+  }
+
+  // Radar GPS
+  const btnRadar = document.getElementById('btnRadar') || document.querySelector('.tc-blue');
+  if (btnRadar) {
+    btnRadar.addEventListener('click', () => {
+      abrirHerramienta('📡 Radar Altitudinal del Valle de Elqui', '<p>Obteniendo coordenadas GPS y elevación...</p>');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const alt = pos.coords.altitude ? `${Math.round(pos.coords.altitude)} m s.n.m.` : 'No disponible en este dispositivo';
+        toolBody.innerHTML = `<div class="eco-box"><strong>Latitud:</strong> ${pos.coords.latitude.toFixed(5)}°<br><strong>Longitud:</strong> ${pos.coords.longitude.toFixed(5)}°<br><strong>Altitud GPS:</strong> ${alt}</div><p>Usa el filtro de altitud en las fichas para ver qué especies habitan tu piso ecológico actual.</p>`;
+      }, () => {
+        toolBody.innerHTML = '<p>Activa los permisos de ubicación (GPS) en tu navegador para calcular tu piso altitudinal en el valle.</p>';
+      });
+    });
+  }
+
+  // Descargar Offline
+  const btnOffline = document.getElementById('btnOffline') || document.querySelector('.tc-pink');
+  if (btnOffline) {
+    btnOffline.addEventListener('click', async () => {
+      abrirHerramienta('📥 Descarga Offline para Terreno', '<p>Guardando catálogo y fotografías en memoria local...</p>');
+      if ('caches' in window) {
+        const cache = await caches.open('flora-elqui-offline');
+        await cache.addAll(['./', './index.html', './style.css', './app.js', './flora.json']);
+      }
+      toolBody.innerHTML = '<p style="color:#4ade80; font-weight:700;">✅ ¡Catálogo base guardado sin conexión! Las fotos se almacenan automáticamente al explorarlas.</p>';
+    });
+  }
 });
