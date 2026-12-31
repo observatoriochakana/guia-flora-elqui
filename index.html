@@ -232,6 +232,56 @@
     </div>
   </div>
 
+    <!-- MODAL REPORTAR AVISTAMIENTO -->
+  <div id="modalReportar" class="modal">
+    <div class="modal-box small">
+      <button id="closeModalReportar" class="close-btn">✕</button>
+      <h2 class="modal-title">📍 Registrar Avistamiento</h2>
+      <p class="hint">Guarda tu hallazgo en este dispositivo (funciona sin señal).</p>
+      <input type="text" id="sightSpecies" placeholder="Nombre de la planta (ej. Copao, Añañuca)">
+      <input type="text" id="sightPlace" placeholder="Sector (ej. Quebrada de Paihuano, Alcohuaz)">
+      <textarea id="sightNotes" rows="3" placeholder="Notas de campo (floración, estado, fauna asociada)..."></textarea>
+      <button id="btnGetGPS" class="btn-panel">📡 Adjuntar coordenadas GPS actuales</button>
+      <p id="sightGPSStatus" class="hint" style="margin:0;"></p>
+      <button id="btnSaveSight" class="btn-primary full">Guardar Avistamiento</button>
+    </div>
+  </div>
+
+  <!-- MODAL CUADERNO DE AVISTAMIENTOS -->
+  <div id="modalAvistamientos" class="modal">
+    <div class="modal-box" style="max-width: 720px; padding: 24px; max-height: 85vh; overflow-y: auto;">
+      <button id="closeModalAvistamientos" class="close-btn">✕</button>
+      <h2 class="modal-title" style="margin-bottom: 6px;">📒 Mis Avistamientos en el Elqui</h2>
+      <p class="hint" style="margin-bottom: 14px;">Registros guardados localmente en tu teléfono o computador.</p>
+      <div id="sightingsList" class="sightings-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LA GUÍA (ACERCA DE) -->
+  <div id="modalLaGuia" class="modal">
+    <div class="modal-box" style="max-width: 680px; padding: 24px; max-height: 85vh; overflow-y: auto;">
+      <button id="closeModalLaGuia" class="close-btn">✕</button>
+      <h2 class="modal-title" style="margin-bottom: 6px;">🌿 Acerca de la Guía Flora Valle de Elqui</h2>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+        Un proyecto de divulgación científica y patrimonio natural de <strong>Ediciones Chakana</strong>.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; line-height: 1.55;">
+        <div class="eco-box">
+          <strong>Propósito de la Obra</strong><br>
+          Esta guía digital interactiva reúne más de 140 especies de flora silvestre —nativas, endémicas, asilvestradas y líquenes— fotografiadas en terreno a lo largo de la cuenca del río Elqui (Vicuña, Paihuano y alta cordillera de Coquimbo).
+        </div>
+        <div class="eco-box">
+          <strong>Fotografía y Registro en Terreno</strong><br>
+          Archivo fotográfico y sistematización de campo realizados por <strong>Observatorio Chakana / Ediciones Chakana</strong>, buscando acercar la botánica local a visitantes, estudiantes, guías de turismo y habitantes del valle.
+        </div>
+        <div class="eco-box">
+          <strong>Tecnología PWA Offline</strong><br>
+          Diseñada como aplicación web progresiva (PWA) para operar sin conexión a internet en quebradas y zonas cordilleranas remotas.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="./app.js"></script>
 </body>
 </html>

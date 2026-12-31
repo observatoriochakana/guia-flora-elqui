@@ -278,4 +278,93 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+    // 9. Activar La Guía, Modo Turista, Reportar y Avistamientos
+  const modalLaGuia = document.getElementById('modalLaGuia');
+  const modalReportar = document.getElementById('modalReportar');
+  const modalAvistamientos = document.getElementById('modalAvistamientos');
+  let gpsCoords = '';
+
+  document.getElementById('closeModalLaGuia')?.addEventListener('click', () => modalLaGuia.classList.remove('open'));
+  document.getElementById('closeModalReportar')?.addEventListener('click', () => modalReportar.classList.remove('open'));
+  document.getElementById('closeModalAvistamientos')?.addEventListener('click', () => modalAvistamientos.classList.remove('open'));
+
+  document.querySelectorAll('button').forEach(btn => {
+    const txt = btn.textContent.trim();
+    if (txt === 'La Guía' && modalLaGuia) {
+      btn.addEventListener('click', () => modalLaGuia.classList.add('open'));
+    }
+    if (txt.includes('Reportar') && modalReportar) {
+      btn.addEventListener('click', () => modalReportar.classList.add('open'));
+    }
+    if (txt.includes('Avistamientos') && modalAvistamientos) {
+      btn.addEventListener('click', () => {
+        renderizarAvistamientos();
+        modalAvistamientos.classList.add('open');
+      });
+    }
+    if (txt.includes('Turista')) {
+      btn.addEventListener('click', () => {
+        const activo = document.body.classList.toggle('tourist-mode');
+        btn.style.borderColor = activo ? '#4ade80' : '';
+        btn.style.color = activo ? '#4ade80' : '';
+        alert(activo ? '🛡 Modo Turista activado: interfaz simplificada para recorrido.' : 'Modo Turista desactivado.');
+      });
+    }
+  });
+
+  // GPS y Guardado local de Avistamientos
+  document.getElementById('btnGetGPS')?.addEventListener('click', () => {
+    const st = document.getElementById('sightGPSStatus');
+    st.textContent = 'Buscando señal GPS...';
+    navigator.geolocation.getCurrentPosition(pos => {
+      gpsCoords = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+      st.textContent = `✅ Coordenadas listas: ${gpsCoords}`;
+    }, () => {
+      st.textContent = '⚠️ No se pudo obtener GPS (puedes guardar igual).';
+    });
+  });
+
+  document.getElementById('btnSaveSight')?.addEventListener('click', () => {
+    const sp = document.getElementById('sightSpecies').value.trim();
+    const pl = document.getElementById('sightPlace').value.trim();
+    const nt = document.getElementById('sightNotes').value.trim();
+    if (!sp) return alert('Escribe al menos el nombre de la planta.');
+
+    const guardados = JSON.parse(localStorage.getItem('elqui_sightings') || '[]');
+    guardados.unshift({
+      id: Date.now(),
+      especie: sp,
+      lugar: pl || 'Valle de Elqui',
+      notas: nt,
+      gps: gpsCoords,
+      fecha: new Date().toLocaleDateString('es-CL')
+    });
+    localStorage.setItem('elqui_sightings', JSON.stringify(guardados));
+
+    document.getElementById('sightSpecies').value = '';
+    document.getElementById('sightPlace').value = '';
+    document.getElementById('sightNotes').value = '';
+    gpsCoords = '';
+    document.getElementById('sightGPSStatus').textContent = '';
+    modalReportar.classList.remove('open');
+    alert('✅ Avistamiento guardado en tu cuaderno de campo.');
+  });
+
+  function renderizarAvistamientos() {
+    const cont = document.getElementById('sightingsList');
+    const guardados = JSON.parse(localStorage.getItem('elqui_sightings') || '[]');
+    if (guardados.length === 0) {
+      cont.innerHTML = '<p class="hint">Aún no tienes avistamientos registrados. Usa el botón rojo <strong>"📍 Reportar"</strong> arriba para agregar el primero.</p>';
+      return;
+    }
+    cont.innerHTML = guardados.map(s => `
+      <div class="panel-card">
+        <strong style="color:var(--accent); font-size:15px;">🌿 ${s.especie}</strong>
+        <span style="font-size:12px; color:var(--muted);">📍 ${s.lugar} • 📅 ${s.fecha}</span>
+        ${s.gps ? `<span style="font-size:11px; color:#4ade80;">🛰 GPS: ${s.gps}</span>` : ''}
+        ${s.notas ? `<p style="font-size:13px; margin-top:4px;">${s.notas}</p>` : ''}
+      </div>
+    `).join('');
+  }
+
 });
