@@ -367,4 +367,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     `).join('');
   }
 
+    // 10. Cierre universal para todas las ventanas emergentes (X, fondo oscuro y tecla Escape)
+  document.querySelectorAll('.close-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const modalPadre = btn.closest('.modal');
+      if (modalPadre) modalPadre.classList.remove('open');
+    });
+  });
+
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.classList.remove('open');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
 });
