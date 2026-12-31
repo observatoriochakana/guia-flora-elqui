@@ -387,4 +387,88 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+    // 11. Activar botón Liberar App (Modo Edición / Instalación PWA)
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  document.querySelectorAll('button').forEach(btn => {
+    if (btn.textContent.includes('Liberar App')) {
+      btn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          return;
+        }
+        const unlocked = document.body.classList.toggle('app-unlocked');
+        btn.textContent = unlocked ? '🔓 App Liberada' : '🔒 Liberar App';
+        btn.style.borderColor = unlocked ? '#4ade80' : '';
+        btn.style.color = unlocked ? '#4ade80' : '';
+        abrirHerramienta(
+          unlocked ? '🔓 Modo Completo Liberado' : '🔒 Modo Estándar Activo',
+          unlocked
+            ? '<p>Has desbloqueado todas las herramientas de campo, comparador múltiple y registro de avistamientos sin restricciones.</p><p class="hint" style="margin-top:8px;">Para instalarla en tu celular como App independiente, abre el menú del navegador (⋮) y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</p>'
+            : '<p>La aplicación volvió a su vista estándar.</p>'
+        );
+      });
+    }
+  });
+
+  // 12. Mejorar Identificar y Regla con Cámara en vivo y asistente de rasgos
+  const btnCamReal = document.getElementById('btnCamera') || document.querySelector('.tc-orange');
+  if (btnCamReal) {
+    btnCamReal.addEventListener('click', async () => {
+      let ticks = '';
+      for (let i = 0; i <= 100; i++) {
+        ticks += `<div class="ruler-tick ${i % 10 === 0 ? 'cm' : ''}">${i % 10 === 0 ? i / 10 + 'cm' : ''}</div>`;
+      }
+      abrirHerramienta('📷 Identificador Visual y Regla de Campo', `
+        <div class="cam-wrap" style="background:#120b08; min-height:200px; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+          <video id="liveCamVideo" autoplay playsinline style="width:100%; max-height:240px; object-fit:cover; display:none;"></video>
+          <div id="camCrosshair" class="cam-crosshair" style="display:none;"></div>
+          <button id="btnStartCam" class="btn-primary">📷 Activar Cámara en Vivo</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <select id="quickTraitFilter" style="flex:1;">
+            <option value="">🔍 Filtrar catálogo por rasgo visible...</option>
+            <option value="amarill">Flor amarilla / dorada</option>
+            <option value="roj">Flor roja / anaranjada</option>
+            <option value="blanc">Flor blanca / cremosa</option>
+            <option value="azul">Flor azul / violácea / lila</option>
+            <option value="rosad">Flor rosada / magenta</option>
+            <option value="espin">Con espinas / cactus</option>
+          </select>
+          <button id="btnApplyTrait" class="btn-panel">Buscar en catálogo</button>
+        </div>
+        <p style="font-size:12px; font-weight:700; margin-bottom:4px;">📏 Regla milimétrica de apoyo:</p>
+        <div class="ruler-box" style="margin:6px 0;">${ticks}</div>
+      `);
+
+      document.getElementById('btnStartCam')?.addEventListener('click', async (e) => {
+        const video = document.getElementById('liveCamVideo');
+        const cross = document.getElementById('camCrosshair');
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = stream;
+          video.style.display = 'block';
+          cross.style.display = 'block';
+          e.target.style.display = 'none';
+        } catch {
+          e.target.textContent = '⚠️ Cámara no disponible o sin permisos';
+        }
+      });
+
+      document.getElementById('btnApplyTrait')?.addEventListener('click', () => {
+        const val = document.getElementById('quickTraitFilter').value;
+        if (!val) return;
+        searchInput.value = val;
+        filtrar();
+        modalTool.classList.remove('open');
+      });
+    });
+  }
+
 });
