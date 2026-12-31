@@ -584,7 +584,8 @@ const CLAVE_VALIDA = 'TIERRA12345';
     if (!msg) return alert('Escribe aquí tu problema o sugestión.');
     const asunto = encodeURIComponent('Sugerencia Guía Flora Valle de Elqui');
     const cuerpo = encodeURIComponent(`${msg}\n\nCorreo de contacto: ${email || 'No indicado'}`);
-window.location.href = `mailto:edicioneschakana@gmail.com{asunto}&body=${cuerpo}`;
+const destino = 'edicioneschakana' + '@' + 'gmail.com';
+window.location.href = 'mailto:' + destino + '?subject=' + asunto + '&body=' + cuerpo;
     modalFeedback.classList.remove('open');
   });
 
