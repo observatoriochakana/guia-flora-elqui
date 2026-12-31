@@ -159,7 +159,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Comparar
   function toggleComparar(planta) {
+    if (requiereLiberacion('Comparador Botánico')) return;
     const idx = comparadas.findIndex(c => c.id === planta.id);
+
     if (idx >= 0) comparadas.splice(idx, 1);
     else if (comparadas.length < 3) comparadas.push(planta);
     else alert('Máximo 3 plantas para comparar.');
@@ -234,6 +236,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnRadar = document.getElementById('btnRadar') || document.querySelector('.tc-blue');
   if (btnRadar) {
     btnRadar.addEventListener('click', () => {
+      if (requiereLiberacion('Radar GPS Altitudinal')) return;
       abrirHerramienta('📡 Radar Altitudinal del Valle de Elqui', '<p>Obteniendo coordenadas GPS y elevación...</p>');
       navigator.geolocation.getCurrentPosition(pos => {
         const alt = pos.coords.altitude ? `${Math.round(pos.coords.altitude)} m s.n.m.` : 'No disponible en este dispositivo';
@@ -248,6 +251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnOffline = document.getElementById('btnOffline') || document.querySelector('.tc-pink');
   if (btnOffline) {
     btnOffline.addEventListener('click', async () => {
+      if (requiereLiberacion('Descarga Offline para Terreno')) return;
       abrirHerramienta('📥 Descarga Offline para Terreno', '<p>Guardando catálogo y fotografías en memoria local...</p>');
       if ('caches' in window) {
         const cache = await caches.open('flora-elqui-offline');
@@ -325,6 +329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('btnSaveSight')?.addEventListener('click', () => {
+    if (requiereLiberacion('Cuaderno de Avistamientos GPS')) return;
     const sp = document.getElementById('sightSpecies').value.trim();
     const pl = document.getElementById('sightPlace').value.trim();
     const nt = document.getElementById('sightNotes').value.trim();
@@ -388,7 +393,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // 11. Sistema de Pago y Código de Activación para Liberar App
-  const CLAVE_VALIDA = 'ELQUI2026'; // Puedes cambiar esta clave cuando quieras
+    // Función que bloquea herramientas avanzadas si la app no está liberada
+  function requiereLiberacion(nombreHerramienta) {
+    if (localStorage.getItem('elqui_app_liberada') === 'true') return false;
+    abrirHerramienta(`🔒 Función Exclusiva: ${nombreHerramienta}`, `
+      <div class="eco-box">
+        <strong>Esta herramienta forma parte de la Guía Completa de Ediciones Chakana.</strong><br>
+        En la versión gratuita puedes explorar las 146 especies, usar el buscador, filtros y el Entrenador Quiz.
+      </div>
+      <p style="margin-bottom:10px;">Para usar <strong>${nombreHerramienta}</strong>, ingresa tu clave de activación:</p>
+      <button id="btnIrALiberar" class="btn-primary full">🔑 Ingresar Clave o Adquirir Acceso</button>
+    `);
+    document.getElementById('btnIrALiberar')?.addEventListener('click', () => {
+      document.querySelectorAll('button').forEach(b => {
+        if (b.textContent.includes('Liberar App')) b.click();
+      });
+    });
+    return true;
+  }
+
+  const CLAVE_VALIDA = 'tierra12345'; // Puedes cambiar esta clave cuando quieras
   const LINK_PAGO = 'https://wa.me';
 
   function actualizarEstadoBotonLiberar() {
