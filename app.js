@@ -21,6 +21,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (texto.includes('liquen') || texto.includes('caloplaca') || texto.includes('rhizocarpon') || texto.includes('img_2635') || texto.includes('img_2718')) {
         p.categoria = 'liquen';
         p.etiquetaCategoria = 'Liquen';
+        p.nombre = p.nombre.replace(/\.jpg$/i, '');
+      p.cientifico = p.cientifico.replace(/\.jpg$/i, '');
+      if (p.cientifico.toLowerCase() === 'caloplaca sp') p.nombre = 'Liquen anaranjado de roca';
+      if (p.cientifico.toLowerCase() === 'rhizocarpon geographicum') p.nombre = 'Liquen geográfico';
+
       }
     });
     renderizar(especies);
@@ -251,4 +256,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       toolBody.innerHTML = '<p style="color:#4ade80; font-weight:700;">✅ ¡Catálogo base guardado sin conexión! Las fotos se almacenan automáticamente al explorarlas.</p>';
     });
   }
+
+    // 8. Botones superiores: Manual, Bibliografía y Modo Sol
+  const modalManual = document.getElementById('modalManual');
+  const closeModalManual = document.getElementById('closeModalManual');
+  if (closeModalManual) closeModalManual.addEventListener('click', () => modalManual.classList.remove('open'));
+
+  document.querySelectorAll('.nav-btn, button').forEach(btn => {
+    const txt = btn.textContent.trim();
+    if (txt.includes('Manual') && modalManual) {
+      btn.addEventListener('click', () => modalManual.classList.add('open'));
+    }
+    if (txt.includes('Bibliografía') && modalBiblio) {
+      btn.addEventListener('click', () => modalBiblio.classList.add('open'));
+    }
+    if (txt.includes('Sol') || txt.includes('Noche')) {
+      btn.addEventListener('click', () => {
+        const isSun = document.body.classList.toggle('sun-mode');
+        btn.textContent = isSun ? '🌙 Noche' : '☀ Sol';
+      });
+    }
+  });
+
 });
