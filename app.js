@@ -18,11 +18,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Asegurar detección de líquenes por archivo o nombre
     especies.forEach(p => {
       const texto = `${p.nombre} ${p.cientifico} ${p.imagen} ${p.etiquetaCategoria}`.toLowerCase();
+      p.nombre = p.nombre.replace(/\.jpg$/i, '');
+      p.cientifico = p.cientifico.replace(/\.jpg$/i, '');
       if (texto.includes('liquen') || texto.includes('caloplaca') || texto.includes('rhizocarpon') || texto.includes('img_2635') || texto.includes('img_2718')) {
         p.categoria = 'liquen';
         p.etiquetaCategoria = 'Liquen';
-        p.nombre = p.nombre.replace(/\.jpg$/i, '');
-      p.cientifico = p.cientifico.replace(/\.jpg$/i, '');
+
       if (p.cientifico.toLowerCase() === 'caloplaca sp') p.nombre = 'Liquen anaranjado de roca';
       if (p.cientifico.toLowerCase() === 'rhizocarpon geographicum') p.nombre = 'Liquen geográfico';
 
@@ -412,7 +413,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return true;
   }
 
-  const CLAVE_VALIDA = 'tierra12345'; // Puedes cambiar esta clave cuando quieras
+const CLAVE_VALIDA = 'TIERRA12345';
   const LINK_PAGO = 'https://wa.me';
 
   function actualizarEstadoBotonLiberar() {
@@ -534,5 +535,35 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
   }
+
+    // 13. Progreso de Expedición (cuenta especies vistas y guarda en memoria)
+  let vistas = JSON.parse(localStorage.getItem('elqui_vistas') || '[]');
+
+  function actualizarBarraProgreso() {
+    const total = especies.length || 146;
+    const cant = vistas.length;
+    const pct = Math.min(100, Math.round((cant / total) * 100));
+    const txt = document.getElementById('progressText');
+    const fill = document.getElementById('progressFill');
+    if (txt) txt.textContent = `Progreso de Expedición: ${cant} de ${total} especies (${pct}%)`;
+    if (fill) fill.style.width = `${pct}%`;
+  }
+  actualizarBarraProgreso();
+
+  const origAbrirDetalle = abrirDetalle;
+  abrirDetalle = function(planta) {
+    origAbrirDetalle(planta);
+    if (planta && planta.id && !vistas.includes(planta.id)) {
+      vistas.push(planta.id);
+      localStorage.setItem('elqui_vistas', JSON.stringify(vistas));
+      actualizarBarraProgreso();
+    }
+  };
+
+  document.getElementById('btnResetProgress')?.addEventListener('click', () => {
+    vistas = [];
+    localStorage.removeItem('elqui_vistas');
+    actualizarBarraProgreso();
+  });
 
 });
