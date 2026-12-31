@@ -44,10 +44,20 @@
       <div id="notebookStats" class="stats-box"></div>
     </div>
 
+    <div class="stats-box">
+  <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700;">
+    <span id="progressText">Progreso de Expedición: 0 de 146 especies (0%)</span>
+    <button id="btnResetProgress" class="btn-panel" style="padding:3px 8px; font-size:11px;">↺ Reiniciar</button>
+  </div>
+  <div class="progress-bar">
+    <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+  </div>
+</div>
+
     <div class="tools-rack">
       <div class="rack-header">
         <span class="filter-label">🧰 Herramientas de Campo</span>
-        <button id="btnToggleTools" class="btn-tools-glow" onclick="toggleToolsRack()">Ocultar herramientas ▲</button>
+<button id="toggleTools" class="btn-tools-glow">Mostrar herramientas ▼</button>
       </div>
 <div id="toolsBody" class="tools-grid collapsed">
         <button class="tool-card tc-orange" onclick="openUnifiedIdentifier('cam')"><span class="tc-icon">📷</span><b>Identificar y Regla</b><span class="hint">Cámara en vivo, rasgos % y regla mm</span></button>
@@ -70,7 +80,7 @@
 <div class="filters-rack">
   <div class="rack-header">
     <span class="rack-tag" style="margin:0; color:#fb923c;">🔍 Filtros del Catálogo</span>
-    <button id="toggleFilters" class="btn-filters-glow">Ocultar filtros ▲</button>
+<button id="toggleFilters" class="btn-filters-glow">Mostrar filtros ▼</button>
   </div>
 
 <div id="filtersBody" class="compact-grid collapsed">
