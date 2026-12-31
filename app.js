@@ -13,8 +13,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 1. Cargar datos desde flora.json
   try {
-    const res = await fetch('./flora.json?v=' + Date.now());
-    especies = await res.json();
+const guardadaLocal = localStorage.getItem('elqui_custom_flora');
+if (guardadaLocal) {
+  especies = JSON.parse(guardadaLocal);
+} else {
+  const res = await fetch('./flora.json?v=' + Date.now());
+  especies = await res.json();
+}
+
     // Asegurar detección de líquenes por archivo o nombre
     especies.forEach(p => {
       p.nombre = p.nombre.replace(/\.jpg$/i, '');
@@ -297,7 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (txt === 'La Guía' && modalLaGuia) {
       btn.addEventListener('click', () => modalLaGuia.classList.add('open'));
     }
-    if (txt.includes('Reportar') && modalReportar) {
+if (txt === '📍 Reportar' && modalReportar) {
       btn.addEventListener('click', () => modalReportar.classList.add('open'));
     }
     if (txt.includes('Avistamientos') && modalAvistamientos) {
@@ -565,7 +571,7 @@ const CLAVE_VALIDA = 'TIERRA12345';
     actualizarBarraProgreso();
   });
 
-    // 14. Footer: Reportar sugerencia y Mi Panel de Autor
+   // 14. Footer: Enviar correo a Ediciones Chakana y Mi Panel Editor
   const modalFeedback = document.getElementById('modalFeedback');
   const modalAdmin = document.getElementById('modalAdmin');
 
@@ -573,41 +579,61 @@ const CLAVE_VALIDA = 'TIERRA12345';
   document.getElementById('btnAdminPanel')?.addEventListener('click', () => modalAdmin.classList.add('open'));
 
   document.getElementById('btnSendFeedback')?.addEventListener('click', () => {
-    const subj = document.getElementById('fbSubject').value.trim();
     const msg = document.getElementById('fbMessage').value.trim();
-    if (!msg) return alert('Por favor escribe tu comentario o sugerencia.');
-    const lista = JSON.parse(localStorage.getItem('elqui_feedback') || '[]');
-    lista.unshift({ asunto: subj || 'General', mensaje: msg, fecha: new Date().toLocaleDateString('es-CL') });
-    localStorage.setItem('elqui_feedback', JSON.stringify(lista));
-    document.getElementById('fbSubject').value = '';
-    document.getElementById('fbMessage').value = '';
+    const email = document.getElementById('fbEmail').value.trim();
+    if (!msg) return alert('Escribe aquí tu problema o sugestión.');
+    const asunto = encodeURIComponent('Sugerencia Guía Flora Valle de Elqui');
+    const cuerpo = encodeURIComponent(`${msg}\n\nCorreo de contacto: ${email || 'No indicado'}`);
+window.location.href = `mailto:edicioneschakana@gmail.com{asunto}&body=${cuerpo}`;
     modalFeedback.classList.remove('open');
-    alert('✅ ¡Gracias! Tu sugerencia fue registrada.');
   });
 
   document.getElementById('btnAdminLogin')?.addEventListener('click', () => {
     const pass = document.getElementById('adminPassInput').value.trim().toUpperCase();
     if (pass === CLAVE_VALIDA || pass === 'CHAKANA') {
       document.getElementById('adminLoginBox').style.display = 'none';
-      const box = document.getElementById('adminContentBox');
-      box.style.display = 'flex';
-      const vistasCount = JSON.parse(localStorage.getItem('elqui_vistas') || '[]').length;
-      const sightCount = JSON.parse(localStorage.getItem('elqui_sightings') || '[]').length;
-      const fbs = JSON.parse(localStorage.getItem('elqui_feedback') || '[]');
-      document.getElementById('adminStatsSummary').innerHTML = `
-        <strong>Resumen en este dispositivo:</strong><br>
-        • Especies totales en catálogo: <strong>${especies.length}</strong><br>
-        • Especies exploradas: <strong>${vistasCount}</strong><br>
-        • Avistamientos registrados: <strong>${sightCount}</strong><br>
-        • Sugerencias recibidas: <strong>${fbs.length}</strong>
-      `;
-      const fbList = document.getElementById('adminFeedbackList');
-      fbList.innerHTML = fbs.length
-        ? fbs.map(f => `<div class="panel-card"><strong>${f.asunto}</strong> <small style="color:var(--muted);">(${f.fecha})</small><p style="font-size:13px;">${f.mensaje}</p></div>`).join('')
-        : '<p class="hint">No hay reportes ni sugerencias pendientes.</p>';
+      document.getElementById('adminContentBox').style.display = 'flex';
+      cargarSelectorAdmin();
     } else {
-      alert('❌ Clave de autor incorrecta.');
+      alert('❌ Clave de administración incorrecta.');
     }
+  });
+
+  const selAdmin = document.getElementById('adminSpeciesSelect');
+  function cargarSelectorAdmin() {
+    selAdmin.innerHTML = especies.map((p, i) => `<option value="${i}">${p.nombre} (${p.cientifico}) — [${p.origen}]</option>`).join('');
+    rellenarCamposAdmin(0);
+  }
+  function rellenarCamposAdmin(idx) {
+    const p = especies[idx];
+    if (!p) return;
+    document.getElementById('adminEditName').value = p.nombre;
+    document.getElementById('adminEditOrigin').value = p.origen;
+    document.getElementById('adminEditDesc').value = p.descripcion;
+  }
+  selAdmin?.addEventListener('change', () => rellenarCamposAdmin(selAdmin.value));
+
+  document.getElementById('btnAdminSaveSpecies')?.addEventListener('click', () => {
+    const idx = selAdmin.value;
+    especies[idx].nombre = document.getElementById('adminEditName').value.trim();
+    especies[idx].origen = document.getElementById('adminEditOrigin').value;
+    especies[idx].descripcion = document.getElementById('adminEditDesc').value.trim();
+    localStorage.setItem('elqui_custom_flora', JSON.stringify(especies));
+    filtrar();
+    alert('✅ Cambios guardados en la ficha.');
+  });
+
+  document.getElementById('btnExportJSON')?.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(especies, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'flora.json';
+    a.click();
+  });
+
+  document.getElementById('btnResetJSON')?.addEventListener('click', () => {
+    localStorage.removeItem('elqui_custom_flora');
+    window.location.reload();
   });
 
 });
