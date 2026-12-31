@@ -45,15 +45,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       grid.appendChild(card);
     });
   }
-  // 3. Filtrar por texto, hábito y origen
+  // 3. Filtrar por texto, hábito/categoría y origen
   function filtrar() {
     const texto = searchInput.value.toLowerCase().trim();
     const cat = catFilter.value;
     const origen = originFilter.value;
 
     const filtradas = especies.filter(p => {
-      const okTexto = p.nombre.toLowerCase().includes(texto) || p.cientifico.toLowerCase().includes(texto);
-      const okCat = cat === 'todos' || p.categoria === cat;
+      const okTexto =
+        p.nombre.toLowerCase().includes(texto) ||
+        p.cientifico.toLowerCase().includes(texto) ||
+        (p.etiquetaCategoria && p.etiquetaCategoria.toLowerCase().includes(texto));
+
+      let okCat = false;
+      if (cat === 'todos') {
+        okCat = true;
+      } else if (cat === 'liquen') {
+        okCat = p.etiquetaCategoria && p.etiquetaCategoria.toLowerCase().includes('liquen');
+      } else {
+        okCat = p.categoria === cat && (!p.etiquetaCategoria || !p.etiquetaCategoria.toLowerCase().includes('liquen'));
+      }
+
       const okOrigen = origen === 'todos' || p.origen === origen;
       return okTexto && okCat && okOrigen;
     });
