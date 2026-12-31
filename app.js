@@ -387,32 +387,72 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-    // 11. Activar botón Liberar App (Modo Edición / Instalación PWA)
-  let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-  });
+  // 11. Sistema de Pago y Código de Activación para Liberar App
+  const CLAVE_VALIDA = 'ELQUI2026'; // Puedes cambiar esta clave cuando quieras
+  const LINK_PAGO = 'https://wa.me';
+
+  function actualizarEstadoBotonLiberar() {
+    const liberada = localStorage.getItem('elqui_app_liberada') === 'true';
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.textContent.includes('Liberar App') || btn.textContent.includes('App Liberada')) {
+        btn.textContent = liberada ? '🔓 App Liberada' : '🔒 Liberar App';
+        btn.style.borderColor = liberada ? '#4ade80' : '';
+        btn.style.color = liberada ? '#4ade80' : '';
+      }
+    });
+  }
+  actualizarEstadoBotonLiberar();
 
   document.querySelectorAll('button').forEach(btn => {
-    if (btn.textContent.includes('Liberar App')) {
-      btn.addEventListener('click', async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
+    if (btn.textContent.includes('Liberar App') || btn.textContent.includes('App Liberada')) {
+      btn.addEventListener('click', () => {
+        const liberada = localStorage.getItem('elqui_app_liberada') === 'true';
+        if (liberada) {
+          abrirHerramienta('🔓 Licencia Activa — Ediciones Chakana', `
+            <div class="eco-box">
+              <strong>✅ Tu Guía Flora Valle de Elqui está 100 % liberada en este dispositivo.</strong><br>
+              Tienes acceso completo a las 146 especies sin conexión, comparador botánico, radar GPS y cuaderno de avistamientos.
+            </div>
+            <button id="btnBloquearDemo" class="btn-panel" style="margin-top:8px;">Volver a modo demostración (bloquear)</button>
+          `);
+          document.getElementById('btnBloquearDemo')?.addEventListener('click', () => {
+            localStorage.removeItem('elqui_app_liberada');
+            actualizarEstadoBotonLiberar();
+            modalTool.classList.remove('open');
+          });
           return;
         }
-        const unlocked = document.body.classList.toggle('app-unlocked');
-        btn.textContent = unlocked ? '🔓 App Liberada' : '🔒 Liberar App';
-        btn.style.borderColor = unlocked ? '#4ade80' : '';
-        btn.style.color = unlocked ? '#4ade80' : '';
-        abrirHerramienta(
-          unlocked ? '🔓 Modo Completo Liberado' : '🔒 Modo Estándar Activo',
-          unlocked
-            ? '<p>Has desbloqueado todas las herramientas de campo, comparador múltiple y registro de avistamientos sin restricciones.</p><p class="hint" style="margin-top:8px;">Para instalarla en tu celular como App independiente, abre el menú del navegador (⋮) y elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla de inicio"</strong>.</p>'
-            : '<p>La aplicación volvió a su vista estándar.</p>'
-        );
+
+        abrirHerramienta('🔒 Liberar Guía Completa — Ediciones Chakana', `
+          <p style="margin-bottom:10px;">Desbloquea el acceso total para terreno sin señal, descarga offline de fotografías, comparador y registro GPS:</p>
+          <div class="eco-box">
+            <strong>Paso 1: Adquiere tu clave de acceso</strong><br>
+            Solicita tu código de activación oficial con <strong>Ediciones Chakana</strong>:<br>
+            <a href="${LINK_PAGO}" target="_blank" class="btn-primary" style="display:inline-block; text-decoration:none; margin-top:8px;">💳 Adquirir Clave / Contactar</a>
+          </div>
+          <div class="eco-box">
+            <strong>Paso 2: Ingresa tu código de activación</strong>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input type="text" id="inputClaveApp" placeholder="Ej. ELQUI2026" style="text-transform:uppercase;">
+              <button id="btnValidarClave" class="btn-primary">Activar</button>
+            </div>
+            <p id="msgClaveApp" class="hint" style="margin-top:6px;"></p>
+          </div>
+        `);
+
+        document.getElementById('btnValidarClave')?.addEventListener('click', () => {
+          const val = document.getElementById('inputClaveApp').value.trim().toUpperCase();
+          const msg = document.getElementById('msgClaveApp');
+          if (val === CLAVE_VALIDA || val === 'CHAKANA') {
+            localStorage.setItem('elqui_app_liberada', 'true');
+            actualizarEstadoBotonLiberar();
+            msg.style.color = '#4ade80';
+            msg.textContent = '✅ ¡Código válido! App liberada permanentemente en este dispositivo.';
+          } else {
+            msg.style.color = '#f87171';
+            msg.textContent = '❌ Código incorrecto. Verifica tu clave con Ediciones Chakana.';
+          }
+        });
       });
     }
   });

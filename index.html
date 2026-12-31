@@ -49,7 +49,7 @@
         <span class="filter-label">🧰 Herramientas de Campo</span>
         <button id="btnToggleTools" class="btn-tools-glow" onclick="toggleToolsRack()">Ocultar herramientas ▲</button>
       </div>
-      <div id="toolsBody" class="tools-grid" style="margin-top:12px;">
+<div id="toolsBody" class="tools-grid collapsed">
         <button class="tool-card tc-orange" onclick="openUnifiedIdentifier('cam')"><span class="tc-icon">📷</span><b>Identificar y Regla</b><span class="hint">Cámara en vivo, rasgos % y regla mm</span></button>
         <button class="tool-card tc-yellow" onclick="openQuizModal()"><span class="tc-icon">🎯</span><b>Entrenador Quiz</b><span class="hint">Pon a prueba tu ojo botánico</span></button>
         <button class="tool-card tc-blue" onclick="openNearbyRadar()"><span class="tc-icon">📡</span><b>Radar Cerca de mí</b><span class="hint">Distancia GPS y brújula de ladera</span></button>
@@ -73,7 +73,7 @@
     <button id="toggleFilters" class="btn-filters-glow">Ocultar filtros ▲</button>
   </div>
 
-  <div id="filtersBody" class="compact-grid">
+<div id="filtersBody" class="compact-grid collapsed">
     <div class="field-box">
       <label class="rack-tag" for="searchInput">Nombre o Científico</label>
       <input type="text" id="searchInput" placeholder="Ej. Copao, Eulychnia...">
